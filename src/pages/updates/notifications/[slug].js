@@ -5,6 +5,7 @@ import Seo from '../../../components/updates/Seo';
 import NotificationPage from '../../../components/updates/NotificationPage';
 import { getNotification, listNotificationPaths, successorPath } from '../../../lib/updates/pageData';
 import { isIndexable } from '../../../lib/updates/flags';
+import { notificationTitle, notificationDescription } from '../../../lib/updates/seo';
 
 // Every notification gets a page. One added later (after an approval) is built the first time it is opened.
 export async function getStaticPaths() {
@@ -33,7 +34,7 @@ export default function NotificationRoute(props) {
   const path = '/updates/notifications/' + canonical;
   return (
     <>
-      <Seo title={clip(n.title, 62) + ' | PayrollTool.in'} description={clip(n.short, 158)} path={path} indexable={indexable}
+      <Seo title={notificationTitle(n)} description={notificationDescription(n)} path={path} indexable={indexable}
         crumbs={[{ name: 'Updates', path: '/updates' }, { name: 'Notifications', path: '/updates' }, { name: clip(n.title, 60), path }]} />
       <Header />
       <NotificationPage {...props} />

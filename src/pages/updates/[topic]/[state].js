@@ -5,6 +5,7 @@ import Seo from '../../../components/updates/Seo';
 import StatePage, { stateCopy } from '../../../components/updates/StatePage';
 import { getStatePage, listStatePaths } from '../../../lib/updates/pageData';
 import { isIndexable } from '../../../lib/updates/flags';
+import { stateTitle } from '../../../lib/updates/seo';
 
 // Every state that has data gets a page at build time. A state added later (after an approval) is built the first time it is requested.
 export async function getStaticPaths() {
@@ -26,7 +27,8 @@ export default function StateRoute(props) {
   const path = '/updates/' + topic.slug + '/' + state.slug;
   return (
     <>
-      <Seo title={copy.title} description={copy.desc} path={path} indexable={indexable}
+      {/* title: capped to fit Bing's 70 characters; description: unchanged */}
+      <Seo title={stateTitle(topic.key, state.name)} description={copy.desc} path={path} indexable={indexable}
         crumbs={[{ name: 'Updates', path: '/updates' }, { name: topic.label, path: '/updates/' + topic.slug }, { name: state.name, path }]} />
       <Header />
       <StatePage {...props} />
