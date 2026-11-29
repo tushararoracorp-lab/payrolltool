@@ -1,9 +1,10 @@
 // Batch A: short SEO titles for the Updates notifications.
-// Adds one column (notifications.seo_title), shows it through v_notifications_live, and fills 98 short titles.
-// Rows are matched on the first 8 characters of dedupe_key (the same value as the hash at the end of each notification
-// address), which is identical on dev and production. Ids are NOT used: they differ between the two databases.
-// Changes no existing column, URL, slug, headline or explanation. Safe to run twice. One transaction: if any step fails
-// (or a key matches two rows) nothing is changed. A key with no match in this database is skipped and listed.
+// notifications is append-only (a trigger refuses edits), so this does NOT touch it. It creates one small separate table,
+// notification_seo (key -> short title), and fills 98 titles. Nothing existing is changed: no column, view, URL, slug,
+// headline or explanation. Safe to run twice (a second run just rewrites the same titles).
+// Rows are matched on the first 8 characters of dedupe_key (the hash at the end of each notification address), which is the
+// same on dev and production. Ids are NOT used: they differ between the two databases.
+// One transaction: if any step fails nothing is changed. A key with no match in this database is skipped and listed.
 // Run on DEV first, check the pages on the branch preview, then on PRODUCTION.
 //
 // Usage (PowerShell):
@@ -417,11 +418,11 @@ function dbLabel(url) {
 }
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
-const VIEW_SQL = `CREATE OR REPLACE VIEW v_notifications_live AS
-SELECT id, category, COALESCE(state, 'All India'::text) AS state, title, effective_date, flag, words_en, words_hi, official_url, seo_title
-FROM notifications
-WHERE removed_at IS NULL
-ORDER BY COALESCE(effective_date, published_date) DESC NULLS LAST`;
+const CREATE_SQL = `CREATE TABLE IF NOT EXISTS notification_seo (
+  key8 text PRIMARY KEY CHECK (key8 ~ '^[0-9a-f]{8}$'),
+  seo_title text NOT NULL CHECK (length(seo_title) BETWEEN 1 AND 50),
+  created_at timestamptz NOT NULL DEFAULT now()
+)`;
 
 async function main() {
   if (!process.env.PROD_DATABASE_URL) throw new Error("Set $env:PROD_DATABASE_URL = '<connection string>' first.");
@@ -431,12 +432,9 @@ async function main() {
   console.log(`Database: ${label}\n`);
 
   const cols = (await db.query(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'notifications'`)).map((r) => r.column_name);
-  const need = ['id', 'title', 'dedupe_key', 'removed_at', 'effective_date', 'published_date', 'category', 'state', 'flag', 'words_en', 'words_hi', 'official_url'];
+  const need = ['id', 'title', 'dedupe_key', 'removed_at'];
   const missing = need.filter((c) => !cols.includes(c));
   if (missing.length) throw new Error('This database does not look like the notifications table (missing: ' + missing.join(', ') + ').');
-
-  const trg = await db.query(`SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.notifications'::regclass AND NOT tgisinternal`);
-  if (trg.length) console.log('Triggers on notifications (for information): ' + trg.map((t) => t.tgname).join(', ') + '\n');
 
   const live = new Map((await db.query(`SELECT left(dedupe_key, 8) AS k, count(*)::int AS n FROM notifications WHERE removed_at IS NULL GROUP BY 1`)).map((r) => [r.k, r.n]));
   const dup = TITLES.filter(([k]) => (live.get(k) || 0) > 1).map(([k]) => k);
@@ -444,25 +442,20 @@ async function main() {
   const apply = TITLES.filter(([k]) => live.get(k) === 1);
   const skip = TITLES.filter(([k]) => !live.get(k));
 
-  const plan = [];
-  if (!cols.includes('seo_title')) plan.push('ALTER TABLE notifications ADD COLUMN seo_title text');
-  plan.push(VIEW_SQL);
-
   console.log('This will run, in one transaction:');
-  plan.forEach((s) => console.log('  ' + s.split('\n')[0] + ' ...'));
-  console.log(`  ${apply.length} short titles will be set; ${skip.length} have no matching notification in this database and will be skipped.`);
+  console.log('  CREATE TABLE IF NOT EXISTS notification_seo (key8, seo_title) ...   (notifications itself is not touched)');
+  console.log(`  ${apply.length} short titles will be saved; ${skip.length} have no matching notification in this database and will be skipped.`);
   if (skip.length) console.log('  Skipped keys: ' + skip.map(([k]) => k).join(', '));
   console.log(`  ${live.size} live notifications in total here; those without a short title keep using their headline.\n`);
   if ((await ask(`Type MIGRATE to change the ${label} database: `)) !== 'MIGRATE') { console.log('Not run. Nothing was changed.'); return; }
 
   await db.tx(async (tx) => {
-    for (const s of plan) await tx.query(s);
+    await tx.query(CREATE_SQL);
     for (const [k, t] of apply) {
-      const rows = await tx.query(`UPDATE notifications SET seo_title = ${lit(t)} WHERE removed_at IS NULL AND left(dedupe_key, 8) = '${k}' RETURNING id`);
-      if (rows.length !== 1) throw new Error(`Key ${k} matched ${rows.length} rows (expected 1). Nothing was changed.`);
+      await tx.query(`INSERT INTO notification_seo (key8, seo_title) VALUES ('${k}', ${lit(t)}) ON CONFLICT (key8) DO UPDATE SET seo_title = EXCLUDED.seo_title`);
     }
   });
-  const chk = (await db.query('SELECT count(*)::int AS n, max(length(seo_title))::int AS longest FROM notifications WHERE seo_title IS NOT NULL'))[0];
+  const chk = (await db.query('SELECT count(*)::int AS n, max(length(seo_title))::int AS longest FROM notification_seo'))[0];
   console.log(`\nDone. ${chk.n} notifications now have a short title (longest ${chk.longest} characters).`);
 }
 main().then(() => process.exit(0)).catch((e) => { console.error('Stopped: ' + e.message); process.exit(1); });
