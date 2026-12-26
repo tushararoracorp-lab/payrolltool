@@ -1,16 +1,15 @@
-// src/lib/updates/seo.js (new file)
-// Keeps every <title> on the Updates pages under Bing's 70-character limit (66 with headroom)
-// and builds a useful meta description for notifications. No URL, slug or H1 is affected.
+// src/lib/updates/seo.js
+// Titles and descriptions for the Updates pages. Every state and notification gets a title built from its own
+// data (rate, cycle, effective date), so no two pages share one template. Every title stays under 66 characters
+// including " | PayrollTool.in" (Bing reports titles over 70 as too long).
 
-export const BRAND_SUFFIX = ' | PayrollTool.in'; // 16 characters
+export const BRAND_SUFFIX = ' | PayrollTool.in';
 const MAX_TITLE = 66;
 
-// Pass candidates from best to shortest. The first one that fits with the suffix wins.
-// If none fits, the last one is cut at a word boundary and ends with an ellipsis.
 export function fitTitle(candidates, suffix = BRAND_SUFFIX, max = MAX_TITLE) {
   const list = candidates.map((c) => String(c || '').trim()).filter(Boolean);
   for (const c of list) if ((c + suffix).length <= max) return c + suffix;
-  const room = max - suffix.length - 1; // one character for the ellipsis
+  const room = max - suffix.length - 1;
   const last = list[list.length - 1] || '';
   let cut = last.slice(0, room);
   const sp = cut.lastIndexOf(' ');
@@ -18,14 +17,23 @@ export function fitTitle(candidates, suffix = BRAND_SUFFIX, max = MAX_TITLE) {
   return cut.replace(/[\s,:;-]+$/, '') + '\u2026' + suffix;
 }
 
-const clip = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1).trimEnd() + '\u2026' : String(s));
+const clip = (s, n) => {
+  const t = String(s);
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n - 1);
+  const sp = cut.lastIndexOf(' ');
+  return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:(-]+$/, '') + '\u2026';
+};
 
-// Notifications: the short seo_title (from the database) if there is one, otherwise the headline.
+// ---------- notifications ----------
 export function notificationTitle(n) {
   return fitTitle([n.seoTitle, n.title]);
 }
 
-// The old description was the one-line summary, often under 60 characters, which Google replaces with page text.
+export function breadcrumbName(n) {
+  return n.seoTitle || clip(n.title, 60);
+}
+
 export function notificationDescription(n) {
   const short = String(n.short || '').trim();
   if (short.length >= 110) return clip(short, 158);
@@ -33,14 +41,47 @@ export function notificationDescription(n) {
   return clip(base + '. What changed, who it affects and the official source.', 158);
 }
 
-// State pages. topicKey is 'pt', 'mw' or 'lwf' (the same keys as TOPICS in pageData.js).
-const STATE_TITLES = {
-  pt: (s) => [s + ' Professional Tax: Slabs and Due Dates', s + ' Professional Tax Slabs', s + ' Professional Tax'],
-  mw: (s) => [s + ' Minimum Wages: Current Rates and VDA', s + ' Minimum Wages: Current Rates', s + ' Minimum Wages'],
-  lwf: (s) => [s + ' Labour Welfare Fund: Rates and Due Dates', s + ' Labour Welfare Fund Rates', s + ' LWF Rates'],
+// ---------- state pages: data-driven ----------
+const money = (v) => {
+  if (v === null || v === undefined || v === '') return null;
+  const num = Number(String(v).replace(/[^0-9.]/g, ''));
+  return Number.isFinite(num) && num > 0 ? 'Rs ' + num.toLocaleString('en-IN') : null;
+};
+const freqWord = (text) => {
+  const t = String(text || '').toLowerCase();
+  if (/half/.test(t)) return 'Half-Yearly';
+  if (/annual|yearly/.test(t)) return 'Annual';
+  if (/quarter/.test(t)) return 'Quarterly';
+  return 'Monthly';
 };
 
-export function stateTitle(topicKey, stateName) {
-  const make = STATE_TITLES[topicKey];
-  return fitTitle(make ? make(stateName) : [stateName]);
+// row: the state's record (PT: cycle; MW: uns, eff; LWF: emp, empr)
+export function stateTitle(topicKey, stateName, row = {}) {
+  const s = stateName;
+  if (topicKey === 'pt') {
+    const f = freqWord(row.cycle);
+    return fitTitle([`${s} PT: ${f} Payment Slabs`, `${s} PT Slabs: ${f} Payment`, `${s} Professional Tax Slabs`, s]);
+  }
+  if (topicKey === 'mw') {
+    const u = money(row.uns);
+    return fitTitle([u ? `${s} Min Wages: Unskilled ${u}` : null, `${s} Minimum Wages Rates`, s]);
+  }
+  if (topicKey === 'lwf') {
+    const e = money(row.emp), r = money(row.empr);
+    return fitTitle([e && r ? `${s} LWF: ${e} Employee, ${r} Employer` : null, `${s} LWF Rates`, s]);
+  }
+  return fitTitle([s]);
+}
+
+export function stateDescription(topicKey, stateName, row = {}) {
+  const s = stateName;
+  if (topicKey === 'pt') return clip(`${s} professional tax: ${freqWord(row.cycle).toLowerCase()} deduction, slab table, due dates and the governing Act, with links to the official source.`, 158);
+  if (topicKey === 'mw') return clip(`${s} minimum wages for unskilled, semi-skilled, skilled and highly skilled work, the latest revision and its effective date.`, 158);
+  if (topicKey === 'lwf') return clip(`${s} Labour Welfare Fund: employee and employer contribution, payment frequency and the due months.`, 158);
+  return clip(s, 158);
+}
+
+// Dormant or disputed states: serve no index tag so they do not compete with current pages.
+export function isDormantRow(row = {}) {
+  return /dormant|sub judice|disputed/i.test(String(row.flag || row.status || ''));
 }
