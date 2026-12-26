@@ -21,3 +21,5 @@ public/sitemap-0.xml
 updates-export.json
 scripts/updates-fixes.json
 *.zip
+audit/*.csv
+requests/
