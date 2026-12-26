@@ -913,8 +913,8 @@ export default function Home({ initialStats = null }) {
             </div>
             <div className="pastel-card" style={{ background: "var(--amber-50)" }}>
               <div className="pastel-card-icon" style={{ background: "var(--amber)" }}>{Icon.bolt}</div>
-              <h4 style={{ fontSize: "16.5px", marginBottom: "8px" }}>FY 2026‑27 compliant</h4>
-              <p style={{ color: "var(--ink-soft)", fontSize: "14px", lineHeight: 1.55 }}>Built on the current tax brackets, deductions, exemptions and statutory limits, and reviewed when the rules change.</p>
+              <h4 style={{ fontSize: "16.5px", marginBottom: "8px" }}>Rates checked against notifications</h4>
+              <p style={{ color: "var(--ink-soft)", fontSize: "14px", lineHeight: 1.55 }}>Every rate and limit links to the notification it comes from, with its date shown on the page.</p>
             </div>
             <div className="pastel-card" style={{ background: "var(--amber-50)" }}>
               <div className="pastel-card-icon" style={{ background: "var(--amber)" }}>{Icon.heart}</div>
