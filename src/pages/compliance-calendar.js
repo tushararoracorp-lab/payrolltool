@@ -15,7 +15,7 @@ const DESCRIPTION =
 const FAQ = [
   {
     q: "What are the EPF and ESI due dates?",
-    a: "The EPF contribution and ECR, and the ESI contribution, are due by the 15th of the following month. October wages are due by 15 November.",
+    a: "The EPF contribution and ECR, and the ESI contribution, are due by the 15th of the following month. For example, wages for a month are due by the 15th of the next month.",
     more: (
       <>
         Prepare the files with the{" "}
@@ -133,6 +133,23 @@ export default function ComplianceCalendarPage() {
           <div ref={hostRef} dangerouslySetInnerHTML={{ __html: APP_HTML }} />
 
           <section className="seo">
+            <h2>Recurring all-India due dates</h2>
+            <table className="duetable">
+              <thead>
+                <tr><th>What</th><th>When it is due</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>EPF contribution and ECR</td><td>15th of the following month</td></tr>
+                <tr><td>ESI contribution</td><td>15th of the following month</td></tr>
+                <tr><td>TDS on salary deposited</td><td>7th of the following month</td></tr>
+                <tr><td>TDS deducted in March</td><td>30 April</td></tr>
+                <tr><td>Salary TDS return (Form 138)</td><td>31 July, 31 October, 31 January, 31 May</td></tr>
+              </tbody>
+            </table>
+            <p className="seo-note">Due dates fall on the day stated. When it is a weekend or holiday, complete the filing before it. State dates for Professional Tax and Labour Welfare Fund are in the calendar above.</p>
+          </section>
+
+          <section className="seo">
             <h2>Frequently asked questions</h2>
             <div className="seo-faq">
               {FAQ.map(({ q, a, more }) => (
@@ -158,6 +175,9 @@ export default function ComplianceCalendarPage() {
         .seo-faq { display: grid; gap: 8px; }
         .seo-faq p { margin: 8px 0 0; font-size: 14px; }
         .seo-faq .faq-more { margin-top: 6px; color: var(--ink-soft); }
+        .duetable { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+        .duetable th, .duetable td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+        .duetable th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
       `}</style>
     </>
   );

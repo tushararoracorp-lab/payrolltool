@@ -765,7 +765,7 @@ export default function Home({ initialStats = null }) {
       </section>
 
       {/* STATS - shown only once real numbers have arrived */}
-      {statsReady && (
+      {false && statsReady && (
       <section className="stats-in" style={{ padding: "16px 0 48px" }}>
         <div className="wrap">
           <div className="stats-section">
