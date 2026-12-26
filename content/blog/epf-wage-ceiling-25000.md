@@ -6,7 +6,7 @@ date: "2026-09-26"
 slug: "epf-wage-ceiling-25000"
 ---
 
-**Quick answer:** The statutory EPF wage ceiling is now **Rs. 25,000 per month**, up from Rs. 15,000, effective **17 September 2026** (Notification S.O. 5109(E)). Any employee drawing wages up to Rs. 25,000 is now within mandatory EPF, EPS and EDLI coverage. If you run payroll, the immediate task is the September 2026 ECR - it has to be filed as a single return split across the old and new ceiling, due **31 October 2026**. EPFO extended the deadline from 15 October for the September 2026 wage month only, by a circular dated 13 October 2026.
+**Quick answer:** The statutory EPF wage ceiling is now **Rs. 25,000 per month**, up from Rs. 15,000, effective **17 September 2026** (Notification S.O. 5109(E)). Any employee drawing wages up to Rs. 25,000 is now within mandatory EPF, EPS and EDLI coverage. The September 2026 ECR had to be filed as a single return split across the old and new ceiling, and its due date was **31 October 2026**. EPFO extended the deadline from 15 October for the September 2026 wage month only, by a circular dated 13 October 2026. For payroll today, the ceiling applies to every wage month from October 2026 onward.
 
 ## At a glance: what actually changed
 
@@ -83,7 +83,7 @@ No - one ECR for the wage month, with contributions calculated separately for th
 
 **When is the September 2026 ECR due?**
 
-31 October 2026. The usual deadline is the 15th, but EPFO extended it for the September 2026 wage month only, by a circular dated 13 October 2026. The October 2026 ECR is due on 15 November 2026 as usual.
+The due date was 31 October 2026. The usual deadline is the 15th, but EPFO extended it for the September 2026 wage month only, by a circular dated 13 October 2026. The October 2026 ECR was due on 15 November 2026, and from then on the usual 15th-of-the-following-month deadline applies.
 
 **Will take-home salary go down because of this?**
 
@@ -99,4 +99,4 @@ No - it stays at Rs. 7 lakh under the current EDLI Scheme, 2026, even though the
 
 ## Key takeaway
 
-The EPF wage ceiling is Rs. 25,000 as of 17 September 2026. The immediate compliance task isn't the ceiling itself - it's getting the September ECR right, split correctly across the two periods, filed by 31 October. If you have employees between Rs. 15,001 and Rs. 25,000 who weren't previously covered, get them identified and enrolled now, not at your next audit.
+The EPF wage ceiling is Rs. 25,000 as of 17 September 2026. The ceiling now applies to every wage month. If you have employees between Rs. 15,001 and Rs. 25,000 who were not covered before, check that they are enrolled and that their contributions are computed on the new ceiling for each month from October 2026 onward. For September 2026, the two-period split applied, and that ECR has passed its due date.

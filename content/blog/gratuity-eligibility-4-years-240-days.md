@@ -25,9 +25,9 @@ This is judge-made interpretation, not a line explicitly written into the statut
 
 **240 working days includes more than days physically at your desk.** Courts have held that paid leave, weekly offs, and holidays count toward the 240 days, provided the employee remained on the rolls - it isn't 240 days of literal attendance.
 
-**The exact tenure matters more than a round number.** "4 years 8 months" is treated by most tribunals as comfortably clearing 240 days in the fifth year and therefore qualifying. "4 years 6 months" is far more borderline - the days worked in that partial fifth year may fall short of 240 depending on the exact joining and exit dates, which is why two employees who both say "around four and a half years" can have genuinely different answers.
+**The exact tenure matters more than a round number.** Eight calendar months is roughly 243 days, so 4 years 8 months can reach 240 days in the fifth year only if almost every day in that period counts as worked. Six months is about 181 days, which is below the 240-day test and below the 190-day test for a five-day establishment, so "4 years 6 months" does not qualify on time alone. Two employees who both say "around four and a half years" can have different answers, because eligibility depends on the actual day count, not the months.
 
-**The safest position, in practice:** if your tenure is 4 years and comfortably more than 8 months, the 240-day threshold is very likely met and courts have consistently sided with eligibility. Below that, it depends on the exact day count in the final year - worth calculating precisely rather than assuming either way.
+**The safest position, in practice:** do not decide from the months alone. Count the days actually worked in the final, incomplete year, including paid leave and weekly offs for which the employee remained on the rolls. Where that count reaches 240 (190 for a five-day establishment), eligibility is strong. Where it falls short, the employee is not eligible on that year's count.
 
 ## The exception that needs no minimum service at all
 
