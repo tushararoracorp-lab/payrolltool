@@ -1,6 +1,9 @@
 // Browser behaviour for /updates: filters, search and tabs. Receives the data and the page root.
 import { esc, label, cardHtml, jlistsHtml, mwCardHtml } from './render';
 
+// Minimum-wage jurisdictions with these flags are hidden from the default view and shown under 'Dormant or disputed'.
+const HIDDEN_FLAG=/dormant|sub[ _]judice|disputed/i;
+
 export default function initUpdates(DATA, root) {
   const $ = (s) => root.querySelector(s);
 let PAGE=12;
@@ -93,17 +96,19 @@ $('#more').onclick=()=>{PAGE+=12;renderFeed();track('updates_show_more',{shown:P
   $('#rstats').innerHTML=[
     ['Jurisdictions',DATA.mw.length],
     ['Current',DATA.mw.filter(m=>m.flag==='current').length],
-    ['Dormant',DATA.mw.filter(m=>m.flag==='dormant').length],
+    ['Dormant or disputed',DATA.mw.filter(m=>HIDDEN_FLAG.test(String(m.flag||''))).length],
     ['Revision cycles',cyc]
   ].map(([k,v])=>`<div class="stat"><b>${v}</b>${k}</div>`).join('');
-  $('#mwbanner').innerHTML=`<b>Tap any jurisdiction</b> for its full revision timeline - ${cyc} cycles are recorded across ${DATA.mw.length} jurisdictions, back to ${yrs[0]}.`;
+  $('#mwbanner').innerHTML=`<b>Select a jurisdiction</b> to see its revision timeline. ${cyc} revision cycles across ${DATA.mw.length} jurisdictions, back to ${yrs[0]}.`;
 })();
 const MWSEG={v:'all'};
 function renderRates(){
   const m=matcher($('#rq').value), seg=MWSEG.v;
   const rows=DATA.mw.filter(r=>{
+    const hidden=HIDDEN_FLAG.test(String(r.flag||''));
+    if(seg==='all'&&hidden) return false;
     if(seg==='current'&&r.flag!=='current') return false;
-    if(seg==='attn'&&!['dormant','sub_judice'].includes(r.flag)) return false;
+    if(seg==='attn'&&!hidden) return false;
     if(m&&!m(r.name+' '+(r.notes||''))) return false;
     return true;});
   $('#rcount').textContent=`${rows.length} of ${DATA.mw.length} jurisdictions`;
