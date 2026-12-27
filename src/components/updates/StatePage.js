@@ -97,17 +97,50 @@ function MwBody({ row }) {
   );
 }
 
-const COPY = {
-  key: {
-    pt: (s) => ({ h1: s + ' Professional Tax: slab rates, due dates and rules', lead: 'How Professional Tax works in ' + s + ': the slab rates, when the tax is due, the annual ceiling and the law behind it, taken from the official notifications and explained in plain English.', title: s + ' Professional Tax: Slab Rates, Due Dates and Rules | PayrollTool.in', desc: s + ' Professional Tax: slab rates, payment cycle, due dates, annual ceiling and governing law, with the latest official notifications.' }),
-    lwf: (s) => ({ h1: s + ' Labour Welfare Fund: contribution rates and due dates', lead: 'What employers and employees contribute to the Labour Welfare Fund in ' + s + ', how often it is paid, when it is due and which law applies.', title: s + ' Labour Welfare Fund: Rates and Due Dates | PayrollTool.in', desc: s + ' Labour Welfare Fund: employee and employer contribution, frequency, due dates and governing law, with the latest official notifications.' }),
-    mw: (s) => ({ h1: s + ' minimum wages: current rates and revision history', lead: 'The minimum wage rates in force in ' + s + ' by skill category, how they have been revised over time and the official notification behind them.', title: s + ' Minimum Wages: Current Rates and History | PayrollTool.in', desc: s + ' minimum wages: current monthly rates by category, revision history and the official notification.' }),
+const COPY_DATA = { // one entry per topic; every line uses the state's own record
+  pt: (s, row) => {
+    const f = freqWordPt(row.cycle);
+    const basis = row.basis ? ' Basis: ' + String(row.basis).toLowerCase() + '.' : '';
+    const cap = row.cap ? ' Annual ceiling ' + String(row.cap).replace(/\s*\(.*$/, '').trim() + '.' : '';
+    return {
+      h1: s + ' Professional Tax: ' + f.toLowerCase() + ' slab rates and due dates',
+      lead: 'How Professional Tax works in ' + s + ': a ' + f.toLowerCase() + ' deduction.' + basis + cap + ' The slab table, due dates and governing Act are below, taken from the official notifications.',
+      title: s + ' Professional Tax: Slab Rates, Due Dates and Rules | PayrollTool.in',
+      desc: s + ' Professional Tax: slab rates, payment cycle, due dates, annual ceiling and governing law, with the latest official notifications.',
+    };
+  },
+  lwf: (s, row) => {
+    const who = row.emp || row.empr
+      ? 'Employee ' + (row.emp || 'as set out below') + ', employer ' + (row.empr || 'as set out below') + '.'
+      : '';
+    return {
+      h1: s + ' Labour Welfare Fund: contribution rates and due dates',
+      lead: 'The Labour Welfare Fund in ' + s + (row.freq ? ' is paid ' + String(row.freq).toLowerCase() + '.' : ' is set out below.') + (who ? ' ' + who : '') + ' The governing Act, ratio and due dates are below.',
+      title: s + ' Labour Welfare Fund: Rates and Due Dates | PayrollTool.in',
+      desc: s + ' Labour Welfare Fund: employee and employer contribution, frequency, due dates and governing law, with the latest official notifications.',
+    };
+  },
+  mw: (s, row) => {
+    const u = row.uns ? 'Unskilled rate Rs. ' + fmt(row.uns) + ' a month, in force from ' + dtf(row.eff) + '. ' : '';
+    return {
+      h1: s + ' minimum wages: current rates and revision history',
+      lead: 'Minimum wages in ' + s + ' by skill category. ' + u + 'The full rate table and the revision history are below.',
+      title: s + ' Minimum Wages: Current Rates and History | PayrollTool.in',
+      desc: s + ' minimum wages: current monthly rates by category, revision history and the official notification.',
+    };
   },
 };
-export function stateCopy(key, state) { return COPY.key[key](state); }
+function freqWordPt(text) {
+  const t = String(text || '').toLowerCase();
+  if (/half/.test(t)) return 'Half-yearly';
+  if (/annual|yearly/.test(t)) return 'Annual';
+  if (/quarter/.test(t)) return 'Quarterly';
+  return 'Monthly';
+}
+export function stateCopy(key, state, row = {}) { return COPY_DATA[key](state, row || {}); }
 
 export default function StatePage({ topic, state, row, notifications, others, topics, options }) {
-  const copy = stateCopy(topic.key, state.name);
+  const copy = stateCopy(topic.key, state.name, row);
   const root = useRef(null);
   // official-source clicks are counted in Google Analytics (does nothing if Analytics is not on the page)
   useEffect(() => {
