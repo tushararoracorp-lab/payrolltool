@@ -75,9 +75,26 @@ export function stateTitle(topicKey, stateName, row = {}) {
 
 export function stateDescription(topicKey, stateName, row = {}) {
   const s = stateName;
-  if (topicKey === 'pt') return clip(`${s} professional tax: ${freqWord(row.cycle).toLowerCase()} deduction, slab table, due dates and the governing Act, with links to the official source.`, 158);
-  if (topicKey === 'mw') return clip(`${s} minimum wages for unskilled, semi-skilled, skilled and highly skilled work, the latest revision and its effective date.`, 158);
-  if (topicKey === 'lwf') return clip(`${s} Labour Welfare Fund: employee and employer contribution, payment frequency and the due months.`, 158);
+  // Facts come from the state's own record, so no two states share the same sentence.
+  if (topicKey === 'pt') {
+    const f = freqWord(row.cycle).toLowerCase();
+    const cap = row.cap ? String(row.cap).replace(/\s*\(.*$/, '').trim() : '';
+    const rows = row.tables && row.tables[0] && row.tables[0].rows ? row.tables[0].rows : [];
+    const topAmt = rows.length ? rows[rows.length - 1].amt : '';
+    const top = topAmt && topAmt !== 'Nil' ? ` Top slab ${topAmt}.` : '';
+    const ceil = cap ? ` Ceiling ${cap}.` : '';
+    return clip(`${s} professional tax: ${f} deduction.${top}${ceil} Due dates and the governing Act.`, 158);
+  }
+  if (topicKey === 'mw') {
+    const u = money(row.uns);
+    const rate = u ? ` Unskilled rate ${u} a month.` : '';
+    return clip(`${s} minimum wages by skill category.${rate} Revision date and the notification it comes from.`, 158);
+  }
+  if (topicKey === 'lwf') {
+    const e = money(row.emp), r = money(row.empr);
+    const amt = e && r ? ` Employee ${e}, employer ${r}.` : '';
+    return clip(`${s} Labour Welfare Fund.${amt} Payment frequency, due months and the governing Act.`, 158);
+  }
   return clip(s, 158);
 }
 
