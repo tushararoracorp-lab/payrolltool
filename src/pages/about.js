@@ -128,7 +128,7 @@ export default function About() {
 
           <h2 style={{ fontSize: "26px", margin: "48px 0 16px" }}>How it&apos;s built</h2>
           <p style={{ color: "var(--ink-soft)", lineHeight: 1.7, fontSize: "15.5px", marginBottom: "20px" }}>
-            Every calculator is designed to process your payroll data in your browser. Your uploaded files are not sent to PayrollTool.in&apos;s servers for calculation. The statutory logic used by each calculator is based on the applicable rules and is reviewed as those rules change.
+            Every calculator is designed to process your payroll data in your browser. Your uploaded files are not sent to PayrollTool.in&apos;s servers for calculation. Each calculator&apos;s rules come from the applicable Act, rules and notifications, and the Updates and calendar pages show when their rates and due dates were last checked.
           </p>
 
           <div style={{
