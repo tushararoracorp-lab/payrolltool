@@ -4,6 +4,8 @@ import Footer from "../components/Footer";
 import { useEffect, useRef, useState } from "react";
 import FeedbackWidget from "../components/FeedbackWidget";
 import { signalResult } from "../lib/resultPrompt";
+import ToolExplainer from "../components/ToolExplainer";
+import { EXPLAINERS } from "../lib/tools/explainers";
 
 const INFO_CARDS = [
   {
@@ -985,6 +987,7 @@ export default function SalaryProration() {
           <FeedbackWidget toolName="Salary Proration" />
         </div>
 
+        <ToolExplainer {...EXPLAINERS["salary-proration"]} />
         <Footer />
       </div>
 

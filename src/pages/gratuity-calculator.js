@@ -4,6 +4,8 @@ import Footer from "../components/Footer";
 import { useEffect, useRef, useState } from "react";
 import FeedbackWidget from "../components/FeedbackWidget";
 import { signalResult } from "../lib/resultPrompt";
+import ToolExplainer from "../components/ToolExplainer";
+import { EXPLAINERS } from "../lib/tools/explainers";
 
 const TOOL_NAME = "Gratuity Calculator";
 const PAGE_URL = "https://www.payrolltool.in/gratuity-calculator";
@@ -417,6 +419,7 @@ export default function GratuityCalculator() {
           ))}
         </div>
 
+        <ToolExplainer {...EXPLAINERS["gratuity-calculator"]} />
         <Footer />
       </div>
 
