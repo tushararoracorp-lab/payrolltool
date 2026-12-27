@@ -2,6 +2,9 @@ import { cardHtml, jlistsHtml, mwCardHtml } from './render';
 
 const PAGE = 12;
 // The page markup. The first 12 notifications are written into the HTML on the server so crawlers see real content.
+// Set this to the date you last checked the rates and notices on this page. Update it after each review.
+const LAST_CHECKED = '27 December 2026';
+
 export function buildMarkup(data) {
   const rows = data.feed || [];
   const cards = rows.slice(0, PAGE).map(cardHtml).join('');
@@ -13,7 +16,8 @@ export function buildMarkup(data) {
   return `
 
 <section class="intro"><h1>Compliance Updates &amp; Rates</h1>
-<p>Statutory notifications that affect Indian payroll - wages, EPF, ESI, PT, LWF, NPS and TDS - explained in plain English and Hindi, with a link to the official source.</p></section>
+<p>Statutory notifications that affect Indian payroll - wages, EPF, ESI, PT, LWF, NPS and TDS - explained in plain English and Hindi, with a link to the official source.</p>
+<p class="lastchecked">Rates and notices last checked: ${LAST_CHECKED}</p></section>
 
 <div class="upd-wrap">
 <div class="tabs">

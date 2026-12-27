@@ -7,6 +7,9 @@ import { CSS } from "../lib/compliance-calendar/styles";
 import { APP_HTML } from "../lib/compliance-calendar/markup";
 import { NO_PT, FY_LABEL } from "../lib/compliance-calendar/data";
 
+// Set this to the date you last checked the due dates on this page.
+const LAST_CHECKED = "27 December 2026";
+
 const PAGE_URL = "https://www.payrolltool.in/compliance-calendar";
 const TITLE = "Payroll Compliance Calendar FY 2026-27: EPF, ESI, TDS, PT, LWF";
 const DESCRIPTION =
@@ -128,6 +131,7 @@ export default function ComplianceCalendarPage() {
             <p>
               Choose what you handle and your states, add them to the calendar, then schedule reminders in your own calendar app. April 2026 to March 2027.
             </p>
+            <p className="lastchecked">Due dates last checked: {LAST_CHECKED}</p>
           </section>
 
           <div ref={hostRef} dangerouslySetInnerHTML={{ __html: APP_HTML }} />
